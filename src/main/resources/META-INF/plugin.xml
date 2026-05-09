@@ -1,0 +1,92 @@
+<idea-plugin xmlns:xi="http://www.w3.org/2001/XInclude">
+
+    <id>com.github.opencode.intellij</id>
+    <name>OpenCode</name>
+    <vendor url="https://opencode.ai">OpenCode</vendor>
+
+    <description><![CDATA[
+        <p>AI coding agent for JetBrains IDEs — powered by OpenCode.</p>
+        <p>Chat with AI about your code, get code reviews, refactoring suggestions,
+        generate tests, and more — all inside your IDE.</p>
+        <ul>
+            <li>Multi-turn chat with streaming responses</li>
+            <li>Plan mode for analysis without file changes</li>
+            <li>Multi-agent support (Build, Plan, General, Explore)</li>
+            <li>Custom slash commands and tools</li>
+            <li>Diff viewer integration</li>
+            <li>Right-click editor actions</li>
+        </ul>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.jetbrains.kotlin</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow
+            id="OpenCode"
+            factoryClass="com.github.opencode.intellij.ui.OpenCodeToolWindowFactory"
+            anchor="bottom"
+            icon="com.github.opencode.intellij.ui.OpenCodeIcons.ToolWindow"
+            secondary="false"
+            canCloseContents="true" />
+
+        <projectService
+            serviceImplementation="com.github.opencode.intellij.server.ServerManager" />
+        <projectService
+            serviceImplementation="com.github.opencode.intellij.client.OpenCodeClientHolder" />
+        <projectService
+            serviceImplementation="com.github.opencode.intellij.cli.CliDetector" />
+        <applicationService
+            serviceImplementation="com.github.opencode.intellij.settings.OpenCodeApplicationSettings" />
+        <projectService
+            serviceImplementation="com.github.opencode.intellij.settings.OpenCodeProjectSettings" />
+
+        <applicationConfigurable
+            parentId="tools"
+            instance="com.github.opencode.intellij.settings.OpenCodeSettingsConfigurable"
+            id="com.github.opencode.intellij.settings"
+            displayName="OpenCode" />
+
+        <notificationGroup
+            id="OpenCode"
+            displayType="BALLOON" />
+    </extensions>
+
+    <actions>
+        <group id="OpenCode.EditorContextMenu" text="OpenCode"
+            description="OpenCode AI actions" icon="com.github.opencode.intellij.ui.OpenCodeIcons.ToolWindow"
+            popup="true">
+            <action id="OpenCode.ExplainCode" class="com.github.opencode.intellij.actions.ExplainCodeAction"
+                text="Explain this code" description="Ask OpenCode to explain selected code" />
+            <action id="OpenCode.ReviewCode" class="com.github.opencode.intellij.actions.ReviewCodeAction"
+                text="Review this code" description="Ask OpenCode to review selected code" />
+            <action id="OpenCode.AddTests" class="com.github.opencode.intellij.actions.AddTestsAction"
+                text="Add tests" description="Ask OpenCode to generate tests" />
+            <action id="OpenCode.Refactor" class="com.github.opencode.intellij.actions.RefactorAction"
+                text="Refactor" description="Ask OpenCode to refactor selected code" />
+            <separator />
+            <action id="OpenCode.Search" class="com.github.opencode.intellij.actions.OpenCodeSearchAction"
+                text="Search with OpenCode" description="Search codebase using OpenCode" />
+            <action id="OpenCode.ShowDiff" class="com.github.opencode.intellij.actions.ShowDiffAction"
+                text="Show OpenCode diff" description="Show changes from current session" />
+            <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="EditorToggleCase" />
+        </group>
+
+        <!-- Command palette actions -->
+        <action id="OpenCode.Init" class="com.github.opencode.intellij.actions.InitProjectAction"
+            text="OpenCode: Initialize Project (/init)" description="Analyze project and create AGENTS.md" />
+        <action id="OpenCode.Undo" class="com.github.opencode.intellij.actions.UndoAction"
+            text="OpenCode: Undo (/undo)" description="Undo last AI change" />
+        <action id="OpenCode.Redo" class="com.github.opencode.intellij.actions.RedoAction"
+            text="OpenCode: Redo (/redo)" description="Redo last undone change" />
+        <action id="OpenCode.Share" class="com.github.opencode.intellij.actions.ShareSessionAction"
+            text="OpenCode: Share Session (/share)" description="Share current session" />
+        <action id="OpenCode.NewChat" class="com.github.opencode.intellij.actions.NewChatAction"
+            text="OpenCode: New Chat" description="Start a new OpenCode chat session" />
+        <action id="OpenCode.McpStatus" class="com.github.opencode.intellij.ui.ShowMcpStatusAction"
+            text="OpenCode: Service Status" description="Show MCP/LSP server status" />
+        <action id="OpenCode.Todos" class="com.github.opencode.intellij.ui.ShowTodoPanelAction"
+            text="OpenCode: View Todos" description="Show active task list" />
+    </actions>
+
+</idea-plugin>
